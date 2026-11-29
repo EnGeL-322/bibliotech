@@ -1,0 +1,16 @@
+﻿PS> docker compose -f docker-compose.release.yml ps
+NAME                    IMAGE                                         STATUS                    PORTS
+bibliotech-backend-1    ghcr.io/engel-322/bibliotech-backend:1.0.0    Up 35 seconds             0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
+bibliotech-db-1         postgres:17                                   Up 41 seconds (healthy)   5432/tcp
+bibliotech-frontend-1   ghcr.io/engel-322/bibliotech-frontend:1.0.0   Up 35 seconds             0.0.0.0:4200->80/tcp, [::]:4200->80/tcp
+bibliotech-proxy-1      nginx:1.29-alpine                             Up 35 seconds             0.0.0.0:80->80/tcp, [::]:80->80/tcp, 0.0.0.0:443->443/tcp, [::]:443->443/tcp
+
+PS> curl.exe -vk https://localhost/api/libros
+< HTTP/1.1 200 
+< Strict-Transport-Security: max-age=31536000
+< X-Frame-Options: DENY
+[{"id":1,"isbn":"9786123050012","titulo":"Ingenieria de Software","autor":"Ian Sommerville","ejemplaresDisponibles":3,"estado":"DISPONIBLE"},{"id":2,"
+
+PS> curl.exe -sI http://localhost/
+HTTP/1.1 301 Moved Permanently
+Location: https://localhost/
