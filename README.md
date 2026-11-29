@@ -1,7 +1,7 @@
 # BiblioTech
 
 Sistema de préstamos de biblioteca desarrollado para el curso **Pruebas y Despliegue del Software** (UPeU — E.P. Ingeniería de Sistemas).
-Autor: **Ramiro**
+Autor: **Ramiro Vargas Tupac**
 
 | Capa | Tecnología |
 |---|---|
