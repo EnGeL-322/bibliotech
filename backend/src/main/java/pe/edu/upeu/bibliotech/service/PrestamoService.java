@@ -43,7 +43,7 @@ public class PrestamoService {
         if (!estudianteRepository.existsById(estudianteId)) {
             throw new RecursoNoEncontradoException("El estudiante no existe");
         }
-        return prestamoRepository.findByEstudianteIdAndEstado(estudianteId, EstadoPrestamo.DEVUELTO); // ERROR CONTROLADO
+        return prestamoRepository.findByEstudianteIdAndEstado(estudianteId, EstadoPrestamo.ACTIVO);
     }
 
     /**
