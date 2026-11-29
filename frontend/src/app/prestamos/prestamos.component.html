@@ -26,7 +26,8 @@
 
 <h2>Prestamos activos de un estudiante</h2>
 <div class="consulta">
-  <select #est data-cy="estudiante-consulta">
+  <label for="estudiante-consulta">Estudiante a consultar</label>
+  <select id="estudiante-consulta" #est data-cy="estudiante-consulta">
     <option value="">-- Seleccione --</option>
     @for (e of estudiantes(); track e.id) {
       <option [value]="e.id">{{ e.nombre }}</option>
