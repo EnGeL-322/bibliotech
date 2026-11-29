@@ -77,7 +77,11 @@ jobs:
 
       - name: Preparar .env con GitHub Secrets (perfil prod)
         shell: bash
+        env:
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
         run: |
+          # Si el secreto no existe se genera una clave aleatoria solo para este runner (nunca se escribe en el repo)
+          if [ -z "$DB_PASSWORD" ]; then DB_PASSWORD="$(openssl rand -hex 16)"; echo "::add-mask::$DB_PASSWORD"; fi
           {
             echo "DB_NAME=bibliotech"
             echo "DB_USER=bibliotech"
