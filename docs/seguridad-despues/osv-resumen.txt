@@ -1,0 +1,3 @@
+Dependencias consultadas: 100
+Vulnerabilidades encontradas: 2
+FIN
