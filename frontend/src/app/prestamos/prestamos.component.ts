@@ -18,6 +18,8 @@ export class PrestamosComponent implements OnInit {
   readonly estudiantes = signal<Estudiante[]>([]);
   readonly libros = signal<Libro[]>([]);
   readonly prestamos = signal<Prestamo[]>([]);
+  readonly activos = signal<Prestamo[] | null>(null);
+  readonly estudianteConsulta = signal<number | null>(null);
   readonly mensaje = signal<{ tipo: 'ok' | 'mal'; texto: string } | null>(null);
 
   readonly form = this.fb.group({
@@ -47,6 +49,21 @@ export class PrestamosComponent implements OnInit {
         this.cargar();
       },
       error: (err) => this.mensaje.set({ tipo: 'mal', texto: mensajeDeError(err) }),
+    });
+  }
+
+  /** Practica 08: consulta de prestamos activos de un estudiante. */
+  verActivos(estudianteId: number | null): void {
+    if (estudianteId == null) {
+      this.mensaje.set({ tipo: 'mal', texto: 'Seleccione un estudiante para consultar' });
+      return;
+    }
+    this.prestamoService.activosDe(Number(estudianteId)).subscribe({
+      next: (lista) => this.activos.set(lista),
+      error: (err) => {
+        this.activos.set(null);
+        this.mensaje.set({ tipo: 'mal', texto: mensajeDeError(err) });
+      },
     });
   }
 

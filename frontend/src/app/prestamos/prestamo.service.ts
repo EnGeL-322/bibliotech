@@ -15,6 +15,11 @@ export class PrestamoService {
     return this.http.get<Estudiante[]>('/api/estudiantes');
   }
 
+  /** Practica 08: prestamos ACTIVOS de un estudiante. */
+  activosDe(estudianteId: number): Observable<Prestamo[]> {
+    return this.http.get<Prestamo[]>(`/api/prestamos/estudiante/${estudianteId}/activos`);
+  }
+
   registrar(estudianteId: number, libroId: number): Observable<Prestamo> {
     return this.http.post<Prestamo>('/api/prestamos', { estudianteId, libroId });
   }

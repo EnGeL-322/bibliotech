@@ -24,6 +24,26 @@
   <div><button type="submit" data-cy="btn-prestar">Registrar prestamo</button></div>
 </form>
 
+<h2>Prestamos activos de un estudiante</h2>
+<div class="consulta">
+  <select #est data-cy="estudiante-consulta">
+    <option value="">-- Seleccione --</option>
+    @for (e of estudiantes(); track e.id) {
+      <option [value]="e.id">{{ e.nombre }}</option>
+    }
+  </select>
+  <button type="button" (click)="verActivos(est.value ? +est.value : null)" data-cy="btn-ver-activos">Ver activos</button>
+</div>
+@if (activos(); as lista) {
+  <ul data-cy="lista-activos">
+    @for (p of lista; track p.id) {
+      <li data-cy="activo">#{{ p.id }} - {{ p.libro.titulo }} ({{ p.fechaPrestamo }})</li>
+    } @empty {
+      <li data-cy="sin-activos">El estudiante no tiene prestamos activos</li>
+    }
+  </ul>
+}
+
 <h2>Prestamos</h2>
 <table data-cy="tabla-prestamos">
   <thead>

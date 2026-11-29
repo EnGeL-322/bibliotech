@@ -44,4 +44,13 @@ describe('PrestamoService (HttpTestingController)', () => {
     http.expectOne('/api/estudiantes').flush([]);
     expect(true).toBeTrue();
   });
+
+  it('Practica 08: GET /api/prestamos/estudiante/{id}/activos', () => {
+    let n = -1;
+    service.activosDe(3).subscribe((l) => (n = l.length));
+    const req = http.expectOne('/api/prestamos/estudiante/3/activos');
+    expect(req.request.method).toBe('GET');
+    req.flush([]);
+    expect(n).toBe(0);
+  });
 });
