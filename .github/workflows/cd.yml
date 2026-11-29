@@ -81,7 +81,7 @@ jobs:
           {
             echo "DB_NAME=bibliotech"
             echo "DB_USER=bibliotech"
-            echo "DB_PASSWORD=${{ secrets.DB_PASSWORD }}"
+            echo "DB_PASSWORD=$DB_PASSWORD"
             echo "SPRING_PROFILE=prod"
             echo "GH_USER=${GITHUB_REPOSITORY_OWNER,,}"
             echo "VERSION=${GITHUB_REF_NAME#v}"
