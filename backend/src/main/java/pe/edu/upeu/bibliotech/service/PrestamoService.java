@@ -35,6 +35,18 @@ public class PrestamoService {
     }
 
     /**
+     * Practica 08 - Consulta de prestamos activos de un estudiante.
+     * Si el estudiante no existe responde 404; si existe devuelve solo sus prestamos en estado ACTIVO.
+     */
+    @Transactional(readOnly = true)
+    public List<Prestamo> listarActivosDeEstudiante(Long estudianteId) {
+        if (!estudianteRepository.existsById(estudianteId)) {
+            throw new RecursoNoEncontradoException("El estudiante no existe");
+        }
+        return prestamoRepository.findByEstudianteIdAndEstado(estudianteId, EstadoPrestamo.ACTIVO);
+    }
+
+    /**
      * RN-03 Registrar prestamo. Cuatro decisiones (V(G) = 5):
      * D1 el libro existe, D2 tiene ejemplares, D3 el estudiante esta ACTIVO, D4 tiene menos de 3 prestamos activos.
      */

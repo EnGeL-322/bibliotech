@@ -1,0 +1,115 @@
+name: CD BiblioTech - publicar imagenes y desplegar
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  verificar:
+    name: Verificar antes de publicar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: ./mvnw -B verify
+        working-directory: backend
+
+  publicar:
+    name: Publicar ${{ matrix.nombre }} en GHCR
+    runs-on: ubuntu-latest
+    needs: verificar
+    strategy:
+      matrix:
+        include:
+          - nombre: backend
+            carpeta: backend
+          - nombre: frontend
+            carpeta: frontend
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Autenticarse en GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Generar etiquetas (version y latest)
+        id: meta
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+          IMG="ghcr.io/$OWNER/bibliotech-${{ matrix.nombre }}"
+          echo "tags=$IMG:$VERSION,$IMG:latest" >> "$GITHUB_OUTPUT"
+
+      - name: Construir y publicar
+        uses: docker/build-push-action@v6
+        with:
+          context: ./${{ matrix.carpeta }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha,scope=${{ matrix.nombre }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.nombre }}
+
+  desplegar:
+    name: Desplegar desde GHCR con HTTPS y prueba de humo
+    runs-on: ubuntu-latest
+    needs: publicar
+    environment: produccion
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preparar .env con GitHub Secrets (perfil prod)
+        shell: bash
+        env:
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+        run: |
+          # Si el secreto no existe se genera una clave aleatoria solo para este runner (nunca se escribe en el repo)
+          if [ -z "$DB_PASSWORD" ]; then DB_PASSWORD="$(openssl rand -hex 16)"; echo "::add-mask::$DB_PASSWORD"; fi
+          {
+            echo "DB_NAME=bibliotech"
+            echo "DB_USER=bibliotech"
+            echo "DB_PASSWORD=$DB_PASSWORD"
+            echo "SPRING_PROFILE=prod"
+            echo "GH_USER=${GITHUB_REPOSITORY_OWNER,,}"
+            echo "VERSION=${GITHUB_REF_NAME#v}"
+          } > .env
+
+      - name: Certificado TLS
+        run: |
+          mkdir -p certs
+          openssl req -x509 -nodes -days 30 -newkey rsa:2048 \
+            -keyout certs/localhost-key.pem -out certs/localhost.pem -subj "/CN=localhost"
+
+      - name: Iniciar sesion en GHCR y desplegar la version publicada
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker compose -f docker-compose.release.yml pull
+          docker compose -f docker-compose.release.yml up -d
+          for i in $(seq 1 60); do
+            curl -skf https://localhost/api/libros > /dev/null && break
+            sleep 3
+          done
+          docker compose -f docker-compose.release.yml ps
+
+      - name: Prueba de humo por HTTPS
+        run: |
+          curl -sk -o /dev/null -w "Frontend HTTPS: %{http_code}\n" https://localhost/
+          curl -skf https://localhost/api/libros
+          curl -s -o /dev/null -w "HTTP redirige a HTTPS: %{http_code}\n" http://localhost/

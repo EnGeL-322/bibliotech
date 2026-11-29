@@ -17,7 +17,7 @@ describe('PrestamosComponent', () => {
   };
 
   beforeEach(async () => {
-    prestamos = jasmine.createSpyObj<PrestamoService>('PrestamoService', ['listar', 'estudiantes', 'registrar', 'devolver']);
+    prestamos = jasmine.createSpyObj<PrestamoService>('PrestamoService', ['listar', 'estudiantes', 'registrar', 'devolver', 'activosDe']);
     prestamos.listar.and.returnValue(of([prestamo]));
     prestamos.estudiantes.and.returnValue(of([prestamo.estudiante]));
     const libros = jasmine.createSpyObj<LibroService>('LibroService', ['listar']);
@@ -67,5 +67,19 @@ describe('PrestamosComponent', () => {
     prestamos.devolver.and.returnValue(throwError(() => ({ error: { mensaje: 'El prestamo ya fue devuelto' } })));
     component.devolver(prestamo);
     expect(component.mensaje()?.texto).toBe('El prestamo ya fue devuelto');
+  });
+
+  it('Practica 08: muestra los prestamos activos del estudiante', () => {
+    prestamos.activosDe.and.returnValue(of([prestamo]));
+    component.verActivos(1);
+    fixture.detectChanges();
+    expect(prestamos.activosDe).toHaveBeenCalledWith(1);
+    expect(fixture.nativeElement.querySelectorAll('[data-cy="activo"]').length).toBe(1);
+  });
+
+  it('Practica 08: pide seleccionar estudiante para consultar', () => {
+    component.verActivos(null);
+    expect(component.mensaje()?.texto).toBe('Seleccione un estudiante para consultar');
+    expect(prestamos.activosDe).not.toHaveBeenCalled();
   });
 });

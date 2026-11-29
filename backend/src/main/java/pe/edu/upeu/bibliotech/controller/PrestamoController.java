@@ -24,6 +24,12 @@ public class PrestamoController {
         return prestamoService.listar();
     }
 
+    /** Practica 08: prestamos ACTIVOS de un estudiante (404 si el estudiante no existe). */
+    @GetMapping("/estudiante/{estudianteId}/activos")
+    public List<Prestamo> activosDeEstudiante(@PathVariable Long estudianteId) {
+        return prestamoService.listarActivosDeEstudiante(estudianteId);
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Prestamo registrar(@Valid @RequestBody PrestamoRequest request) {
