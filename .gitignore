@@ -1,0 +1,26 @@
+# Secretos y certificados
+.env
+certs/
+*.pem
+# Backend
+backend/target/
+backend/data/
+backend/logs/
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+# E2E / Postman / JMeter
+e2e/node_modules/
+e2e/cypress/screenshots/
+e2e/cypress/videos/
+postman/node_modules/
+performance/resultados/
+performance/reporte*/
+# IDE
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

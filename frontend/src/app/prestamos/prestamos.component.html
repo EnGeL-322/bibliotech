@@ -1,0 +1,50 @@
+<h2>Registrar prestamo</h2>
+
+@if (mensaje(); as m) {
+  <div class="alerta" [class.ok]="m.tipo === 'ok'" [class.mal]="m.tipo === 'mal'" data-cy="mensaje">{{ m.texto }}</div>
+}
+
+<form [formGroup]="form" (ngSubmit)="registrar()" data-cy="form-prestamo">
+  <label>Estudiante
+    <select formControlName="estudianteId" data-cy="estudiante">
+      <option [ngValue]="null">-- Seleccione --</option>
+      @for (e of estudiantes(); track e.id) {
+        <option [ngValue]="e.id">{{ e.nombre }} ({{ e.estado }})</option>
+      }
+    </select>
+  </label>
+  <label>Libro
+    <select formControlName="libroId" data-cy="libro">
+      <option [ngValue]="null">-- Seleccione --</option>
+      @for (l of libros(); track l.id) {
+        <option [ngValue]="l.id">{{ l.titulo }} - {{ l.ejemplaresDisponibles }} ejemplar(es)</option>
+      }
+    </select>
+  </label>
+  <div><button type="submit" data-cy="btn-prestar">Registrar prestamo</button></div>
+</form>
+
+<h2>Prestamos</h2>
+<table data-cy="tabla-prestamos">
+  <thead>
+    <tr><th>#</th><th>Fecha</th><th>Estudiante</th><th>Libro</th><th>Estado</th><th>Accion</th></tr>
+  </thead>
+  <tbody>
+    @for (p of prestamos(); track p.id) {
+      <tr data-cy="fila-prestamo">
+        <td>{{ p.id }}</td>
+        <td>{{ p.fechaPrestamo }}</td>
+        <td>{{ p.estudiante.nombre }}</td>
+        <td>{{ p.libro.titulo }}</td>
+        <td>{{ p.estado }}</td>
+        <td>
+          @if (p.estado === 'ACTIVO') {
+            <button type="button" (click)="devolver(p)" data-cy="btn-devolver">Devolver</button>
+          }
+        </td>
+      </tr>
+    } @empty {
+      <tr><td colspan="6">Sin prestamos registrados</td></tr>
+    }
+  </tbody>
+</table>

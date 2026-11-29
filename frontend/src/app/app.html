@@ -1,0 +1,10 @@
+<header class="barra">
+  <h1 data-cy="titulo">BiblioTech v{{ version }}</h1>
+  <nav>
+    <a routerLink="/libros" routerLinkActive="activo" data-cy="nav-libros">Catalogo de libros</a>
+    <a routerLink="/prestamos" routerLinkActive="activo" data-cy="nav-prestamos">Registrar prestamo</a>
+  </nav>
+</header>
+<main class="contenido">
+  <router-outlet />
+</main>

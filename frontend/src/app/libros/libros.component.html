@@ -1,0 +1,46 @@
+<h2>Catalogo de libros</h2>
+
+@if (mensaje(); as m) {
+  <div class="alerta" [class.ok]="m.tipo === 'ok'" [class.mal]="m.tipo === 'mal'" data-cy="mensaje">{{ m.texto }}</div>
+}
+
+<form [formGroup]="form" (ngSubmit)="registrar()" data-cy="form-libro" novalidate>
+  <label>ISBN
+    <input formControlName="isbn" data-cy="isbn" />
+    @if (invalido('isbn')) { <span class="error" data-cy="error-isbn">El ISBN es obligatorio</span> }
+  </label>
+  <label>Titulo
+    <input formControlName="titulo" data-cy="titulo-libro" />
+    @if (invalido('titulo')) { <span class="error" data-cy="error-titulo">El titulo es obligatorio</span> }
+  </label>
+  <label>Autor
+    <input formControlName="autor" data-cy="autor" />
+    @if (invalido('autor')) { <span class="error" data-cy="error-autor">El autor es obligatorio</span> }
+  </label>
+  <label>Ejemplares disponibles
+    <input type="number" formControlName="ejemplaresDisponibles" data-cy="ejemplares" />
+    @if (invalido('ejemplaresDisponibles')) {
+      <span class="error" data-cy="error-ejemplares">Los ejemplares no pueden ser negativos</span>
+    }
+  </label>
+  <div><button type="submit" data-cy="btn-registrar">Registrar libro</button></div>
+</form>
+
+<table data-cy="tabla-libros">
+  <thead>
+    <tr><th>ISBN</th><th>Titulo</th><th>Autor</th><th>Ejemplares</th><th>Estado</th></tr>
+  </thead>
+  <tbody>
+    @for (libro of libros(); track libro.id) {
+      <tr data-cy="fila-libro">
+        <td>{{ libro.isbn }}</td>
+        <td>{{ libro.titulo }}</td>
+        <td>{{ libro.autor }}</td>
+        <td>{{ libro.ejemplaresDisponibles }}</td>
+        <td><span class="etiqueta" [class.si]="libro.estado === 'DISPONIBLE'" [class.no]="libro.estado !== 'DISPONIBLE'">{{ libro.estado }}</span></td>
+      </tr>
+    } @empty {
+      <tr><td colspan="5">No hay libros registrados</td></tr>
+    }
+  </tbody>
+</table>

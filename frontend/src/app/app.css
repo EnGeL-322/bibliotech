@@ -1,0 +1,5 @@
+.barra { display: flex; align-items: center; justify-content: space-between; background: #1f3a5f; color: #fff; padding: 0.8rem 1.5rem; }
+.barra h1 { margin: 0; font-size: 1.4rem; }
+.barra nav a { color: #dbe6f5; margin-left: 1.2rem; text-decoration: none; }
+.barra nav a.activo { color: #fff; font-weight: bold; border-bottom: 2px solid #f2b705; }
+.contenido { max-width: 1000px; margin: 1.5rem auto; padding: 0 1rem; }

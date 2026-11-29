@@ -1,0 +1,6 @@
+{
+  "name": "bibliotech-postman",
+  "private": true,
+  "scripts": { "test": "newman run coleccion.json -e entorno-local.json" },
+  "devDependencies": { "newman": "^6.2.1" }
+}
